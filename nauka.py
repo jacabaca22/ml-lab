@@ -24,7 +24,6 @@ model = Sequential([ #jak dziala model sekwencyjny?
     BatchNormalization(),
     Dropout(0.3), # dropout to dezaktywacja 30% neuronow w warstwie ale po co?
     Dense(32,activation="relu"),
-    Dense(16,activation="relu"), #Jak dziala
     Dense(class_num,activation="softmax")
 ])
 model.compile( # what does it exactly mean/
