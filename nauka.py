@@ -6,6 +6,7 @@ import pandas as pd
 df = pd.read_csv("diabetes.csv")
 print(df.head())
 print(df.info())
+print(df.describe())
 X = df.drop(columns="Outcome")
 y = df["Outcome"]
 from sklearn.model_selection import train_test_split

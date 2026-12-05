@@ -5,3 +5,5 @@
 **scaler.fit_transform a scaler.transform** na train liczy średnią i odchylenie standardowe ze wszystkich wartości treningowych i skaluje, a dla testowych tego nie robi bo wtedy model podejrzałby dane testowe - dlaczego to skalowanie jest tak ważne ? bo np wartości insulin (0-800) zdominowałyby wartości pregnancy(0-17)
 
 
+
+
