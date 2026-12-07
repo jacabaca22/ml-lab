@@ -1,7 +1,6 @@
 import os
 os.environ["KERAS_BACKEND"] = "torch"
-
-from keras.models import Sequential
+from keras.callbacks import EarlyStopping
 import pandas as pd
 df = pd.read_csv("diabetes.csv")
 print(df.head())
@@ -17,38 +16,50 @@ X_train = scaler.fit_transform(X_train) #skalowanie danych treningowych (chodzi 
 X_test = scaler.transform(X_test) #skalowanie danych
 from keras.models import Sequential
 from keras.layers import Input,Dropout,Dense,BatchNormalization
+from sklearn.model_selection import StratifiedKFold
+folds = StratifiedKFold(n_splits=3)
+
 input_size = X_train.shape[1] # liczba cech
 class_num = len(set(y_train)) # liczba klas
-model = Sequential([ #jak dziala model sekwencyjny?
-    Input(shape=(input_size,)),
-    Dense(64,activation="relu"), # czym jest funkcja aktywacji relu?
-    BatchNormalization(),
-    Dropout(0.3), # dropout to dezaktywacja 30% neuronow w warstwie ale po co?
-    Dense(32,activation="relu"),
-    Dense(class_num,activation="softmax")
-])
-model.compile( # what does it exactly mean/
-    optimizer="Adam",
-     loss = "sparse_categorical_crossentropy",
-    metrics=["accuracy"] #Dlaczego accuracy i czym dokladnie jest accuracy?
-)
-from keras.callbacks import EarlyStopping
-early_stopping = EarlyStopping(
-    patience = 5 ,
-    monitor="val_accuracy", #Dlaczego akurat to monitorujemy?
-    restore_best_weights = True #Co to znaczy?
-)
-history = model.fit(
-    X_train,y_train,
-    epochs = 50,
-    validation_split = 0.2, #Przeciez juz dzeililismy na treningowe i testowe to po co robimy to kolejny raz?
-    batch_size = 32, #Czym tak naprawde jest batch_size?
-    verbose = 1, # Czym jest verbose?
-    callbacks=[early_stopping]
-)
-from sklearn.metrics import accuracy_score
-y_pred = model.predict(X_test).argmax(axis=1)
-print(accuracy_score(y_test,y_pred))
-#malo epochow, warto by bylo dodac wiecej by sprawdzic czy model jest niedotrenowany, accuracy rosnie , model dziala prawidlowo
-#(Bardzo mozliwe ze model w okolo 75 procentach jest trafny dlatego, ze niektore wartosci w tabelach sa rowne 0 - np insulin
-# Skin thickness,blood pressure (czy powinienem cos zrobic z tymi wartosciami zeby model dzialal lepiej?)
+import numpy as np
+
+def build_model():
+    model = Sequential([
+        Input(shape=(input_size,)),
+        Dense(64, activation="relu"),
+        BatchNormalization(),
+        Dropout(0.3),
+        Dense(32, activation="relu"),
+        Dense(16, activation="relu"),
+        Dense(class_num, activation="softmax"),
+    ])
+    model.compile(optimizer="adam",
+                  loss="sparse_categorical_crossentropy",
+                  metrics=["accuracy"])
+    return model
+
+y_train_arr = y_train.to_numpy()
+scores = []
+for train_idx, val_idx in StratifiedKFold(n_splits=3, shuffle=True, random_state=25).split(X_train, y_train_arr):
+    m = build_model()
+    m.fit(X_train[train_idx], y_train_arr[train_idx],
+          epochs=50, batch_size=32, verbose=0,
+          validation_split=0.2,
+          callbacks=[EarlyStopping(patience=5, monitor="val_accuracy", restore_best_weights=True)])
+    loss, acc = m.evaluate(X_train[val_idx], y_train_arr[val_idx], verbose=0)
+    scores.append(acc)
+
+print(scores, np.mean(scores))
+final_model = build_model()
+final_model.fit(X_train, y_train_arr, epochs=50, batch_size=32, verbose=0,
+                validation_split=0.2,
+                callbacks=[EarlyStopping(patience=5, monitor="val_accuracy", restore_best_weights=True)])
+loss, acc = final_model.evaluate(X_test, y_test.to_numpy(), verbose=0)
+print("Accuracy na teście:", acc)
+from sklearn.metrics import confusion_matrix,classification_report
+
+y_pred = final_model.predict(X_test).argmax(axis=1)
+
+confusion_matrix(y_pred,y_test)
+print("Classification report:\n",classification_report(y_pred,y_test))
+print("Confusion matrix:\n",confusion_matrix(y_test,y_pred))
