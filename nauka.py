@@ -56,10 +56,13 @@ final_model.fit(X_train, y_train_arr, epochs=50, batch_size=32, verbose=0,
                 callbacks=[EarlyStopping(patience=5, monitor="val_accuracy", restore_best_weights=True)])
 loss, acc = final_model.evaluate(X_test, y_test.to_numpy(), verbose=0)
 print("Accuracy na teście:", acc)
-from sklearn.metrics import confusion_matrix,classification_report
-
+from sklearn.metrics import classification_report,confusion_matrix,ConfusionMatrixDisplay
+import matplotlib.pyplot as plt
 y_pred = final_model.predict(X_test).argmax(axis=1)
-
-confusion_matrix(y_pred,y_test)
+print(y_pred)
+dane = confusion_matrix(y_pred,y_test,labels=[0,1])
 print("Classification report:\n",classification_report(y_pred,y_test))
 print("Confusion matrix:\n",confusion_matrix(y_test,y_pred))
+display = ConfusionMatrixDisplay(confusion_matrix = dane,display_labels=["Zdrowy","Chory"])
+display.plot()
+plt.show()
