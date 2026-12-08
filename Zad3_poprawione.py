@@ -43,4 +43,8 @@ fig ,ax = plt.subplots(figsize=(6,5))
 im = ax.imshow(dane,cmap="viridis")
 fig.colorbar(im,ax=ax)
 ax.set_title("Macierz pomylek")
+for i in range(dane.shape[0]):        # i = wiersz (prawdziwa klasa)
+    for j in range(dane.shape[1]):    # j = kolumna (przewidziana klasa)
+        ax.text(j, i, dane[i, j], ha="center", va="center", color="white", fontsize=14)
+
 plt.show()
