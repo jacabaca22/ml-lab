@@ -5,3 +5,5 @@ __pycache__/
 .vscode/
 datasets/
 *.tgz
+.idea/
+*.csv
