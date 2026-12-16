@@ -1,9 +1,0 @@
-.venv/
-venv/
-__pycache__/
-.ipynb_checkpoints/
-.vscode/
-.idea/
-datasets/
-*.tgz
-*.csv
